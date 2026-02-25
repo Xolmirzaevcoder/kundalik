@@ -3,110 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>To'garak Kundalik</title>
+<title>To‘garak Reyting Tizimi</title>
+
 <style>
-body{font-family:Arial,sans-serif;margin:0;background:#eef2f7;}
-header{background:#1565c0;color:white;padding:15px;text-align:center;font-size:20px;}
-.container{padding:15px;}
-.card{background:white;padding:15px;margin-bottom:15px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1);}
-button{background:#2e7d32;color:white;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;}
-button:hover{background:#1b5e20;}
-.student{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
-input{width:50px;}
-#loginCard{max-width:400px;margin:20px auto;padding:20px;}
-.hidden{display:none;}
+body{font-family:Arial;background:#f4f7ff;margin:0}
+header{background:#1a73e8;color:white;padding:15px;text-align:center;font-size:20px}
+.container{padding:15px}
+.card{background:white;padding:15px;margin-bottom:15px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
+.progress{background:#ddd;height:15px;border-radius:20px;overflow:hidden;margin-top:8px}
+.progress-bar{height:100%;background:#1a73e8;width:0%}
+button{margin-top:8px;padding:6px 10px;border:none;border-radius:5px;background:#1a73e8;color:white}
+input{padding:8px;margin:5px 0;width:100%}
+#main{display:none}
 </style>
 </head>
 <body>
 
-<header>📘 To'garak Kundalik</header>
+<header>To‘garak Reyting Tizimi</header>
 
-<div class="container">
-
-<!-- Login Form -->
-<div class="card" id="loginCard">
-<h3>🔐 Kirish</h3>
-<label>Login:</label>
-<input type="text" id="loginInput" placeholder="Login"><br><br>
-<label>Parol:</label>
-<input type="password" id="passInput" placeholder="Parol"><br><br>
+<div class="container" id="login">
+<h3>Login</h3>
+<input type="text" id="username" placeholder="Login">
+<input type="password" id="password" placeholder="Parol">
 <button onclick="login()">Kirish</button>
-<p id="loginMsg" style="color:red;"></p>
 </div>
 
-<!-- Students Section -->
-<div id="studentSection" class="hidden">
-<div class="card">
-<h3>👨‍🎓 O‘quvchilar va Baholar</h3>
-<div id="students"></div>
-</div>
-</div>
-
+<div class="container" id="main">
+<h3 id="welcome"></h3>
+<div id="content"></div>
+<button onclick="logout()">Chiqish</button>
 </div>
 
 <script>
-// 🔑 Login va parol (o‘zgartirishingiz mumkin)
-const LOGIN = "admin";
-const PASSWORD = "1234";
 
-// O‘quvchilar ro‘yxati
-let studentList = [
-"Farangiz","Jasmina","Muxlisa","Mubina","Robiya",
-"Muhammadjon","Sardorbek","Mirzakarim","Otabek","Ilgorbek",
-"Fayzullo","Jahongir","Mavlonbek","Begzodbek","Hamrozbek",
-"Oybekjon","Saidmuhammad"
+let users = [
+
+{username:"ustoz", password:"admin2026", role:"admin"},
+
+{username:"farangiz", password:"107035", name:"Farangiz", bonus:0},
+{username:"jasmina", password:"406073", name:"Jasmina", bonus:0},
+{username:"muxlisa", password:"201033", name:"Muxlisa", bonus:0},
+{username:"mubina", password:"404034", name:"Mubina", bonus:0},
+{username:"robiya", password:"101011", name:"Robiya", bonus:0},
+
+{username:"muhammadjon", password:"206612", name:"Muhammadjon", bonus:0},
+{username:"sardorbek", password:"237688", name:"Sardorbek", bonus:0},
+{username:"mirzakarim", password:"120984", name:"Mirzakarim", bonus:0},
+{username:"otabek", password:"145698", name:"Otabek", bonus:0},
+{username:"ilgorbek", password:"134896", name:"Ilg'orbek", bonus:0},
+{username:"fayzullo", password:"135128", name:"Fayzullo", bonus:0},
+{username:"jahongir", password:"109261", name:"Jahongir", bonus:0},
+{username:"mavlonbek", password:"120559", name:"Mavlonbek", bonus:0},
+{username:"begzodbek", password:"128900", name:"Begzodbek", bonus:0},
+{username:"hamrozbek", password:"238754", name:"Hamrozbek", bonus:0},
+{username:"oybekjon", password:"106066", name:"Oybekjon", bonus:0},
+{username:"saidmuhammad", password:"999880", name:"Saidmuhammad", bonus:0}
+
 ];
 
-// Login funksiyasi
+if(localStorage.getItem("users")){
+users = JSON.parse(localStorage.getItem("users"));
+}
+
+function save(){
+localStorage.setItem("users", JSON.stringify(users));
+}
+
 function login(){
-    const user = document.getElementById("loginInput").value;
-    const pass = document.getElementById("passInput").value;
-    const msg = document.getElementById("loginMsg");
+let u = document.getElementById("username").value;
+let p = document.getElementById("password").value;
 
-    if(user === LOGIN && pass === PASSWORD){
-        document.getElementById("loginCard").classList.add("hidden");
-        document.getElementById("studentSection").classList.remove("hidden");
-        renderStudents();
-    } else {
-        msg.textContent = "Login yoki parol xato!";
-    }
+let user = users.find(x=>x.username===u && x.password===p);
+
+if(user){
+document.getElementById("login").style.display="none";
+document.getElementById("main").style.display="block";
+document.getElementById("welcome").innerText="Xush kelibsiz, "+(user.role==="admin"?"Ustoz":user.name);
+render(user);
+}else{
+alert("Login yoki parol xato!");
+}
 }
 
-// Baholarni render qilish
-function renderStudents(){
-    let container = document.getElementById("students");
-    container.innerHTML = "";
+function render(user){
+let content = document.getElementById("content");
+content.innerHTML="";
 
-    studentList.forEach(function(name){
-        let div = document.createElement("div");
-        div.className = "student";
-
-        // LocalStorage dan oldingi bahoni olish
-        let savedGrade = localStorage.getItem("grade_"+name) || "";
-
-        div.innerHTML =
-            "<span>"+name+"</span>" +
-            "<div>" +
-            "<input type='number' min='1' max='5' id='"+name+"' value='"+savedGrade+"'>" +
-            "<button onclick=\"saveGrade('"+name+"')\">Saqlash</button>" +
-            "<span id='result-"+name+"'>"+(savedGrade ? "✅ "+savedGrade : "")+"</span>" +
-            "</div>";
-
-        container.appendChild(div);
-    });
+if(user.role==="admin"){
+users.filter(x=>!x.role).forEach((s)=>{
+let percent=(s.bonus/500)*100;
+content.innerHTML+=`
+<div class="card">
+<h4>${s.name}</h4>
+<p>Bonus: ${s.bonus}/500</p>
+<div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+<button onclick="addBonus('${s.username}',5)">+5</button>
+<button onclick="addBonus('${s.username}',10)">+10</button>
+<button onclick="addBonus('${s.username}',50)">+50</button>
+</div>`;
+});
+}else{
+let percent=(user.bonus/500)*100;
+content.innerHTML=`
+<div class="card">
+<h4>${user.name}</h4>
+<p>Bonus: ${user.bonus}/500</p>
+<div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+</div>`;
+}
 }
 
-// Bahoni saqlash
-function saveGrade(name){
-    let grade = document.getElementById(name).value;
-    if(grade >=1 && grade <=5){
-        document.getElementById("result-"+name).innerHTML = " ✅ " + grade;
-        localStorage.setItem("grade_"+name, grade); // localStorage da saqlash
-    } else {
-        alert("1 dan 5 gacha baho kiriting!");
-    }
+function addBonus(username,amount){
+let student = users.find(x=>x.username===username);
+if(student.bonus+amount<=500){
+student.bonus+=amount;
 }
+save();
+render(users.find(x=>x.role==="admin"));
+}
+
+function logout(){
+location.reload();
+}
+
 </script>
 
 </body>
-                                                            </html>
+</html>
