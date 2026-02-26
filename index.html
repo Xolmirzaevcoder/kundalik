@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>To‘garak Kundalik Tizimi</title>
+<title>To‘garak Pro Tizimi</title>
 
 <style>
 body{font-family:Arial;background:#f4f7ff;margin:0}
@@ -15,12 +15,13 @@ header{background:#1565c0;color:white;padding:15px;text-align:center;font-size:2
 button{margin-top:8px;padding:6px 10px;border:none;border-radius:5px;background:#1565c0;color:white;cursor:pointer}
 input{padding:8px;margin-top:5px;width:100%;box-sizing:border-box}
 #main{display:none}
+.chat-box{max-height:200px;overflow:auto;background:#f1f1f1;padding:10px;border-radius:8px;margin-bottom:5px}
 small{color:gray}
 </style>
 </head>
 <body>
 
-<header>To‘garak Kundalik (Max 1500)</header>
+<header>To‘garak PRO (Max 1500)</header>
 
 <div class="container" id="loginBox">
 <h3>Login</h3>
@@ -37,50 +38,50 @@ small{color:gray}
 
 <script>
 
-let users = [
+let today = new Date().toLocaleDateString();
 
+let users = [
 {username:"ustoz", password:"admin2026", role:"admin"},
 
-{username:"farangiz", password:"107035", name:"Farangiz", bonus:0},
-{username:"jasmina", password:"406073", name:"Jasmina", bonus:0},
-{username:"muxlisa", password:"201033", name:"Muxlisa", bonus:0},
-{username:"mubina", password:"404034", name:"Mubina", bonus:0},
-{username:"robiya", password:"101011", name:"Robiya", bonus:0},
-
-{username:"muhammadjon", password:"206612", name:"Muhammadjon", bonus:0},
-{username:"sardorbek", password:"237688", name:"Sardorbek", bonus:0},
-{username:"mirzakarim", password:"120984", name:"Mirzakarim", bonus:0},
-{username:"otabek", password:"145698", name:"Otabek", bonus:0},
-{username:"ilgorbek", password:"134896", name:"Ilg'orbek", bonus:0},
-{username:"fayzullo", password:"135128", name:"Fayzullo", bonus:0},
-{username:"jahongir", password:"109261", name:"Jahongir", bonus:0},
-{username:"mavlonbek", password:"120559", name:"Mavlonbek", bonus:0},
-{username:"begzodbek", password:"128900", name:"Begzodbek", bonus:0},
-{username:"hamrozbek", password:"238754", name:"Hamrozbek", bonus:0},
-{username:"oybekjon", password:"106066", name:"Oybekjon", bonus:0},
-{username:"saidmuhammad", password:"999880", name:"Saidmuhammad", bonus:0}
-
+{username:"farangiz", password:"107035", name:"Farangiz", bonus:0, history:[]},
+{username:"jasmina", password:"406073", name:"Jasmina", bonus:0, history:[]},
+{username:"muxlisa", password:"201033", name:"Muxlisa", bonus:0, history:[]},
+{username:"mubina", password:"404034", name:"Mubina", bonus:0, history:[]},
+{username:"robiya", password:"101011", name:"Robiya", bonus:0, history:[]},
+{username:"muhammadjon", password:"206612", name:"Muhammadjon", bonus:0, history:[]},
+{username:"sardorbek", password:"237688", name:"Sardorbek", bonus:0, history:[]},
+{username:"mirzakarim", password:"120984", name:"Mirzakarim", bonus:0, history:[]},
+{username:"otabek", password:"145698", name:"Otabek", bonus:0, history:[]},
+{username:"ilgorbek", password:"134896", name:"Ilg'orbek", bonus:0, history:[]},
+{username:"fayzullo", password:"135128", name:"Fayzullo", bonus:0, history:[]},
+{username:"jahongir", password:"109261", name:"Jahongir", bonus:0, history:[]},
+{username:"mavlonbek", password:"120559", name:"Mavlonbek", bonus:0, history:[]},
+{username:"begzodbek", password:"128900", name:"Begzodbek", bonus:0, history:[]},
+{username:"hamrozbek", password:"238754", name:"Hamrozbek", bonus:0, history:[]},
+{username:"oybekjon", password:"106066", name:"Oybekjon", bonus:0, history:[]},
+{username:"saidmuhammad", password:"999880", name:"Saidmuhammad", bonus:0, history:[]}
 ];
 
 if(localStorage.getItem("users")){
 users = JSON.parse(localStorage.getItem("users"));
 }
 
+let messages = JSON.parse(localStorage.getItem("chat")) || [];
+
 function save(){
 localStorage.setItem("users", JSON.stringify(users));
+localStorage.setItem("chat", JSON.stringify(messages));
 }
 
 function loginUser(){
-let u = document.getElementById("username").value.trim();
-let p = document.getElementById("password").value.trim();
-
+let u = username.value.trim();
+let p = password.value.trim();
 let user = users.find(x=>x.username===u && x.password===p);
 
 if(user){
-document.getElementById("loginBox").style.display="none";
-document.getElementById("main").style.display="block";
-document.getElementById("welcome").innerText=
-"Xush kelibsiz, "+(user.role==="admin"?"Ustoz":user.name);
+loginBox.style.display="none";
+main.style.display="block";
+welcome.innerText="Xush kelibsiz, "+(user.role?"Ustoz":user.name);
 render(user);
 }else{
 alert("Login yoki parol xato!");
@@ -91,61 +92,73 @@ function render(user){
 let content = document.getElementById("content");
 content.innerHTML="";
 
-if(user.role==="admin"){
+if(user.role){
 
 users.filter(x=>!x.role).forEach(s=>{
 let percent=(s.bonus/1500)*100;
-
 content.innerHTML+=`
 <div class="card">
 <h4>${s.name}</h4>
-<p>Jami bonus: ${s.bonus} / 1500</p>
-<div class="progress">
-<div class="progress-bar" style="width:${percent}%"></div>
-</div>
-
-<small>Bugungi bonusni kiriting:</small>
-<input type="number" min="0" max="1500" id="input-${s.username}" placeholder="Masalan: 25">
+<p>${s.bonus} / 1500</p>
+<div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+<input type="number" id="input-${s.username}" placeholder="Bugungi bonus">
 <button onclick="addBonus('${s.username}')">Saqlash</button>
-</div>
-`;
+</div>`;
 });
 
 }else{
-
 let percent=(user.bonus/1500)*100;
-
-content.innerHTML=`
+content.innerHTML+=`
 <div class="card">
 <h4>${user.name}</h4>
-<p>Jami bonus: ${user.bonus} / 1500</p>
-<div class="progress">
-<div class="progress-bar" style="width:${percent}%"></div>
-</div>
-</div>
-`;
+<p>${user.bonus} / 1500</p>
+<div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+<h5>📅 Tarix:</h5>
+${user.history.map(h=>`<small>${h.date}: +${h.value}</small><br>`).join("")}
+</div>`;
 }
+
+// ===== TOP 5 =====
+let ranking = users.filter(x=>!x.role).sort((a,b)=>b.bonus-a.bonus).slice(0,5);
+
+content.innerHTML+=`
+<div class="card">
+<h3>🏆 TOP 5 Reyting</h3>
+${ranking.map((s,i)=>`<p>${i+1}. ${s.name} — ${s.bonus}</p>`).join("")}
+</div>`;
+
+// ===== CHAT =====
+content.innerHTML+=`
+<div class="card">
+<h3>💬 Guruh Chat</h3>
+<div class="chat-box">
+${messages.map(m=>`<small><b>${m.user}:</b> ${m.text}</small><br>`).join("")}
+</div>
+<input type="text" id="chatInput" placeholder="Xabar yozing">
+<button onclick="sendMessage('${user.role?"Ustoz":user.name}')">Yuborish</button>
+</div>`;
 }
 
 function addBonus(username){
 let student = users.find(x=>x.username===username);
-let input = document.getElementById("input-"+username);
-let value = parseInt(input.value);
+let value = parseInt(document.getElementById("input-"+username).value);
 
-if(isNaN(value) || value<=0){
-alert("To‘g‘ri son kiriting!");
-return;
-}
+if(isNaN(value)||value<=0) return alert("Son kiriting!");
 
-if(student.bonus + value > 1500){
-alert("1500 dan oshib ketdi!");
-return;
-}
+if(student.bonus + value > 1500) return alert("1500 dan oshib ketdi!");
 
-student.bonus += value;
-input.value="";
+student.bonus+=value;
+student.history.push({date:today,value:value});
 save();
-render(users.find(x=>x.role==="admin"));
+render(users.find(x=>x.role));
+}
+
+function sendMessage(name){
+let text=document.getElementById("chatInput").value;
+if(!text) return;
+messages.push({user:name,text:text});
+save();
+render(users.find(x=>x.username===username.value));
 }
 
 function logout(){
@@ -153,6 +166,5 @@ location.reload();
 }
 
 </script>
-
 </body>
 </html>
