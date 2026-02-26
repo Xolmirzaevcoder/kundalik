@@ -12,7 +12,7 @@ header{background:#1565c0;color:white;padding:15px;text-align:center;font-size:2
 .card{background:white;padding:15px;margin-bottom:15px;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,0.1)}
 .progress{background:#ddd;height:15px;border-radius:20px;overflow:hidden;margin-top:8px}
 .progress-bar{height:100%;background:#1565c0;width:0%}
-button{margin-top:8px;padding:6px 10px;border:none;border-radius:5px;background:#1565c0;color:white}
+button{margin-top:8px;padding:6px 10px;border:none;border-radius:5px;background:#1565c0;color:white;cursor:pointer}
 input{padding:8px;margin-top:5px;width:100%;box-sizing:border-box}
 #main{display:none}
 small{color:gray}
@@ -22,11 +22,11 @@ small{color:gray}
 
 <header>To‘garak Kundalik (Max 1500)</header>
 
-<div class="container" id="login">
+<div class="container" id="loginBox">
 <h3>Login</h3>
 <input type="text" id="username" placeholder="Login">
 <input type="password" id="password" placeholder="Parol">
-<button onclick="login()">Kirish</button>
+<button onclick="loginUser()">Kirish</button>
 </div>
 
 <div class="container" id="main">
@@ -70,15 +70,17 @@ function save(){
 localStorage.setItem("users", JSON.stringify(users));
 }
 
-function login(){
-let u = username.value;
-let p = password.value;
+function loginUser(){
+let u = document.getElementById("username").value.trim();
+let p = document.getElementById("password").value.trim();
+
 let user = users.find(x=>x.username===u && x.password===p);
 
 if(user){
-login.style.display="none";
-main.style.display="block";
-welcome.innerText="Xush kelibsiz, "+(user.role==="admin"?"Ustoz":user.name);
+document.getElementById("loginBox").style.display="none";
+document.getElementById("main").style.display="block";
+document.getElementById("welcome").innerText=
+"Xush kelibsiz, "+(user.role==="admin"?"Ustoz":user.name);
 render(user);
 }else{
 alert("Login yoki parol xato!");
@@ -86,12 +88,14 @@ alert("Login yoki parol xato!");
 }
 
 function render(user){
+let content = document.getElementById("content");
 content.innerHTML="";
 
 if(user.role==="admin"){
 
 users.filter(x=>!x.role).forEach(s=>{
 let percent=(s.bonus/1500)*100;
+
 content.innerHTML+=`
 <div class="card">
 <h4>${s.name}</h4>
@@ -128,7 +132,7 @@ let student = users.find(x=>x.username===username);
 let input = document.getElementById("input-"+username);
 let value = parseInt(input.value);
 
-if(!value || value<0){
+if(isNaN(value) || value<=0){
 alert("To‘g‘ri son kiriting!");
 return;
 }
